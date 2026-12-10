@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه شرکت در آزمون آنلاین</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body id="student-body">
+  <!-- نوار بالای صفحه دانش‌آموز -->
+  <header class="topbar" id="main-topbar">
+    <div class="topbar-inner" style="max-width: 760px;">
+      <div class="brand">
+        <div class="brand-icon">📝</div>
+        <div>
+          <h1 class="brand-title" id="header-school-name">سامانه هوشمند آزمون آنلاین</h1>
+          <p class="brand-subtitle" id="header-exam-subtitle">در حال بارگذاری اطلاعات آزمون...</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <!-- وضعیت ۱: در حال بارگذاری اطلاعات آزمون -->
+    <section id="view-loading" class="card" style="text-align: center; padding: 2.5rem 1.5rem;">
+      <div style="font-size: 2.2rem; margin-bottom: 0.75rem;">⏳</div>
+      <h2 style="margin: 0 0 0.4rem; font-size: 1.15rem;">در حال دریافت اطلاعات آزمون...</h2>
+      <p style="margin: 0; color: var(--text-secondary); font-size: 0.92rem;">لطفاً چند لحظه صبر کنید.</p>
+    </section>
+
+    <!-- وضعیت ۲: خطا در یافتن آزمون -->
+    <section id="view-error" class="card hidden" style="text-align: center; padding: 2.2rem 1.5rem;">
+      <div style="font-size: 2.4rem; margin-bottom: 0.5rem;">⚠️</div>
+      <h2 style="margin: 0 0 0.5rem; font-size: 1.18rem; color: var(--danger);">امکان بارگذاری آزمون وجود ندارد</h2>
+      <p id="error-message-text" style="color: var(--text-secondary); margin-bottom: 1.25rem;"></p>
+      <button type="button" onclick="window.location.reload()" class="btn btn-primary">تلاش مجدد</button>
+    </section>
+
+    <!-- وضعیت ۳: صفحه ورود و تعهدنامه دانش‌آموز پیش از شروع -->
+    <section id="view-entry" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title" id="entry-exam-title">عنوان آزمون</h2>
+        <span id="entry-status-badge" class="badge badge-success">آماده شروع</span>
+      </div>
+
+      <p id="entry-exam-desc" style="color: var(--text-secondary); margin-top: 0; white-space: pre-wrap;"></p>
+
+      <!-- خلاصه قوانین و زمان‌بندی آزمون -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">
+        <div style="background: var(--bg-muted); padding: 0.8rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+          <div style="font-size: 0.8rem; color: var(--text-muted);">تعداد سوالات</div>
+          <strong id="meta-q-count" style="font-size: 1.05rem;">—</strong>
+        </div>
+        <div style="background: var(--bg-muted); padding: 0.8rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+          <div style="font-size: 0.8rem; color: var(--text-muted);">مدت پاسخ‌گویی</div>
+          <strong id="meta-duration" style="font-size: 1.05rem;">—</strong>
+        </div>
+        <div style="background: var(--bg-muted); padding: 0.8rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+          <div style="font-size: 0.8rem; color: var(--text-muted);">نحوه نمایش سوالات</div>
+          <strong id="meta-nav-rule" style="font-size: 0.95rem;">—</strong>
+        </div>
+      </div>
+
+      <div id="entry-window-info" class="alert alert-info" style="font-size: 0.88rem;"></div>
+
+      <!-- باکس قفل پیش از شروع یا پس از پایان مهلت آزمون -->
+      <div id="entry-Gate-locked" class="alert alert-warning hidden" style="text-align: center; padding: 1.25rem;">
+        <strong id="gate-locked-title" style="display: block; font-size: 1.05rem; margin-bottom: 0.35rem;"></strong>
+        <span id="gate-locked-countdown" style="font-size: 1.15rem; font-weight: 800; color: var(--primary);"></span>
+      </div>
+
+      <!-- فرم مشخصات دانش‌آموز -->
+      <form id="student-entry-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="student-name">نام و نام خانوادگی *</label>
+            <input type="text" id="student-name" class="form-control" placeholder="مثال: علی محمدی" autocomplete="name" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="student-code">شماره کلاسی یا کد دانش‌آموزی *</label>
+            <input type="text" id="student-code" class="form-control" inputmode="numeric" placeholder="مثال: ۱۰۴۲" required />
+          </div>
+        </div>
+
+        <!-- تعهدنامه صداقت -->
+        <label class="toggle-row" style="background: #fffbeb; border-color: #fde68a;">
+          <input type="checkbox" id="honesty-pledge" required />
+          <span>
+            <span class="toggle-title" style="color: #92400e;">تعهدنامه صداقت در آزمون *</span>
+            <span class="toggle-desc" style="color: #78350f;">
+              اینجانب متعهد می‌شوم با صداقت کامل، بدون دریافت کمک از دیگران و بدون استفاده از منابع غیرمجاز یا خروج از صفحه مرورگر، شخصاً به سوالات این آزمون پاسخ دهم.
+            </span>
+          </span>
+        </label>
+
+        <div id="entry-form-error" class="alert alert-danger hidden"></div>
+
+        <button type="submit" id="btn-start-exam" class="btn btn-primary btn-lg btn-block" style="margin-top: 0.5rem;">
+          شروع آزمون و آغاز زمان‌سنج
+        </button>
+      </form>
+    </section>
+
+    <!-- وضعیت ۴: صفحه شرکت در آزمون (تک‌سوالی با نوار پیشرفت و تایمر) -->
+    <section id="view-exam" class="hidden">
+      <!-- نوار چسبان بالای آزمون -->
+      <div class="exam-sticky-bar">
+        <div class="exam-status-top">
+          <div>
+            <strong id="progress-label" style="font-size: 1rem; color: var(--text-main);">سوال ۱ از ۵</strong>
+            <span id="student-badge-info" class="badge badge-info" style="margin-right: 0.4rem;"></span>
+          </div>
+          <div class="timer-Group">
+            <span id="question-timer-pill" class="timer-pill q-timer hidden" title="زمان باقی‌مانده برای این سوال">
+              ⏱ سوال: <span id="question-timer-text">۰۰:۳۰</span>
+            </span>
+            <span id="overall-timer-pill" class="timer-pill" title="زمان کل باقی‌مانده آزمون">
+              ⏳ زمان کل: <span id="overall-timer-text">۲۰:۰۰</span>
+            </span>
+          </div>
+        </div>
+        <div class="progress-track" aria-label="نوار پیشرفت آزمون">
+          <div id="progress-bar-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.45rem; font-size: 0.78rem; color: var(--text-muted);">
+          <span id="lock-rule-hint">🔒 بازگشت به سوال قبلی غیرفعال است</span>
+          <span id="exit-counter-badge">خروج از صفحه: ۰ بار</span>
+        </div>
+      </div>
+
+      <!-- کارت سوال فعلی -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.85rem; flex-wrap: wrap;">
+          <span id="current-q-type-badge" class="badge badge-primary">سوال تستی</span>
+          <span id="current-q-points-badge" class="badge badge-success">بارم: ۲ نمره</span>
+        </div>
+
+        <div id="current-q-stem" class="question-stem"></div>
+
+        <!-- محل قرارگیری گزینه‌های تستی یا کادر پاسخ تشریحی -->
+        <div id="current-q-answer-area"></div>
+
+        <!-- دکمه‌های ناوبری بین سوالات -->
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color); flex-wrap: wrap;">
+          <button type="button" id="btn-prev-q" class="btn btn-outline hidden">→ سوال قبلی</button>
+          <div style="flex: 1;"></div>
+          <button type="button" id="btn-next-q" class="btn btn-primary btn-lg">ثبت پاسخ و سوال بعدی ←</button>
+          <button type="button" id="btn-finish-exam" class="btn btn-success btn-lg hidden">✅ ثبت نهایی و پایان آزمون</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- وضعیت ۵: در حال ارسال با مکانیزم تلاش مجدد خودکار -->
+    <section id="view-submitting" class="card hidden" style="text-align: center; padding: 2.4rem 1.5rem;">
+      <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📡</div>
+      <h2 id="submitting-title" style="margin: 0 0 0.5rem; font-size: 1.2rem;">در حال ارسال و ثبت امن پاسخ‌نامه...</h2>
+      <p id="submitting-detail" style="color: var(--text-secondary); font-size: 0.93rem; margin-bottom: 1.25rem;">
+        لطفاً صفحه مرورگر را نبندید. پاسخ‌های شما در حافظه مرورگر محفوظ است.
+      </p>
+      <div id="submit-manual-retry-box" class="hidden" style="display: flex; flex-direction: column; gap: 0.65rem; max-width: 360px; margin: 0 auto;">
+        <button type="button" id="btn-manual-retry-submit" class="btn btn-primary btn-lg">🔄 تلاش مجدد ارسال پاسخ‌نامه</button>
+        <button type="button" id="btn-download-backup-receipt" class="btn btn-outline">⬇️ دانلود فایل پشتیبان پاسخ‌نامه</button>
+      </div>
+    </section>
+
+    <!-- وضعیت ۶: رسید پایان آزمون -->
+    <section id="view-completed" class="card hidden" style="text-align: center; padding: 2.2rem 1.5rem;">
+      <div class="modal-icon" style="background: var(--success-bg); color: var(--success);">✓</div>
+      <h2 style="margin: 0 0 0.4rem; font-size: 1.3rem; color: var(--success);">پاسخ‌های شما با موفقیت ثبت شد</h2>
+      <p style="color: var(--text-secondary); margin-top: 0;">خسته نباشید! برگه آزمون شما در سامانه ثبت گردید.</p>
+
+      <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.1rem; max-width: 440px; margin: 1.25rem auto; text-align: right;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: var(--text-muted);">نام دانش‌آموز:</span>
+          <strong id="receipt-name">—</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: var(--text-muted);">کد دانش‌آموزی:</span>
+          <strong id="receipt-code">—</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: var(--text-muted);">زمان ثبت نهایی:</span>
+          <strong id="receipt-time">—</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: var(--text-muted);">کد پیگیری ثبت:</span>
+          <strong id="receipt-tracking" style="color: var(--primary);">—</strong>
+        </div>
+      </div>
+
+      <!-- کادر نمره تستی (فقط در صورتی نمایش داده می‌شود که معلم فعال کرده باشد) -->
+      <div id="receipt-score-box" class="alert alert-info hidden" style="max-width: 440px; margin: 1rem auto; text-align: center;">
+        <div style="font-size: 0.9rem;">نمره خودکار بخش تستی شما:</div>
+        <div id="receipt-score-value" style="font-size: 1.4rem; font-weight: 800; margin-top: 0.25rem; color: var(--primary);"></div>
+        <div id="receipt-desc-note" style="font-size: 0.8rem; margin-top: 0.3rem;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- مودال هشدار خروج از صفحه آزمون -->
+  <div id="focus-warning-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-icon" style="background: var(--danger-bg); color: var(--danger);">⚠️</div>
+      <h3 style="margin: 0 0 0.5rem; color: var(--danger); font-size: 1.2rem;">هشدار خروج از صفحه آزمون!</h3>
+      <p style="color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 1rem;">
+        خروج شما از صفحه آزمون (تغییر تب، رفتن به برنامه دیگر یا کوچک کردن صفحه) تشخیص داده شد و در گزارش معلم ثبت گردید.
+      </p>
+      <div class="alert alert-warning" style="text-align: right; font-size: 0.9rem;">
+        <div>تعداد دفعات خروج ثبت‌شده: <strong id="modal-exit-count">۱ بار</strong></div>
+        <div>مجموع زمان بیرون بودن از صفحه: <strong id="modal-away-time">۰ ثانیه</strong></div>
+      </div>
+      <button type="button" id="btn-ack-warning" class="btn btn-primary btn-lg btn-block">متوجه شدم، بازگشت به ادامه آزمون</button>
+    </div>
+  </div>
+
+  <!-- مودال تایید رد کردن سوال بدون پاسخ یا ثبت نهایی -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-icon" style="background: var(--warning-bg); color: var(--warning);">❓</div>
+      <h3 id="confirm-modal-title" style="margin: 0 0 0.5rem; font-size: 1.15rem;">تایید عملیات</h3>
+      <p id="confirm-modal-text" style="color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 1.25rem;"></p>
+      <div style="display: flex; gap: 0.65rem;">
+        <button type="button" id="btn-confirm-yes" class="btn btn-primary" style="flex: 1;">بله، ادامه بده</button>
+        <button type="button" id="btn-confirm-no" class="btn btn-outline" style="flex: 1;">انصراف و بازبینی</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>
